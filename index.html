@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RelayHub</title>
+<meta name="claude:search" content="RelayHub is a working platform that connects truck drivers on an intercity corridor so they meet at a midway hub, swap trailers and drive home full the same day. Drivers post trips, find a compatible truck coming the other way, request and accept swaps, and a hub board schedules the swap bays; an impact page totals empty kilometres, diesel and CO2 avoided and includes a corridor simulator. It looks like a survey map with an animated corridor. Also called relay trucking, backhaul matching or freight exchange.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#123441);--land:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6f0f3);--soft:light-dark(#4b5d66,#a9bcc4);--brown:light-dark(#a8551b,#e08a4b);--mag:light-dark(#d6127e,#ff4fa8);--line:light-dark(#d9d6c4,#24414d);--panel:light-dark(#fffffa,#10262f);--ok:light-dark(#1d7a4d,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--land);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0 0 .5em}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:20px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+a{color:var(--mag)}button,input,select{font:inherit}
+.btn{min-height:44px;padding:0 18px;border:2px solid var(--ink);background:var(--land);color:var(--ink);font-weight:800;cursor:pointer;border-radius:2px}
+.btn.pri{background:var(--mag);border-color:var(--mag);color:#fff}.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.muted{color:var(--soft)}.tag{display:inline-block;font-size:13px;font-weight:800;padding:1px 8px;border:1.5px solid currentColor;border-radius:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--land);border-bottom:2px solid var(--ink)}
+nav .wrap{display:flex;align-items:center;gap:14px;min-height:62px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:21px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:9px}
+.logo svg{width:28px;height:28px}
+.pill{font-size:13px;font-weight:800;color:var(--mag);border:1.5px solid var(--mag);border-radius:20px;padding:2px 10px;white-space:nowrap}
+.tabs{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+.tabs a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:8px 12px;border-radius:2px;min-height:40px;display:flex;align-items:center;gap:6px}
+.tabs a:hover{color:var(--mag)}.tabs a[aria-current=page]{background:var(--ink);color:var(--land)}
+.tabs b{background:var(--mag);color:#fff;border-radius:10px;font-size:12px;padding:0 6px;line-height:18px}
+@media(max-width:700px){.pill{display:none}}
+</style>
+<nav><div class="wrap"><a class="logo" href="#top"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="14" cy="14" r="5" fill="var(--mag)"/><path d="M2 14h7M19 14h7" stroke="currentColor" stroke-width="2.5"/></svg>RelayHub</a><span class="pill">Pilot · Saudi Arabia</span>
+<div class="tabs" id="tabs"><a href="#post">Post a trip</a><a href="#find">Find a swap</a><a href="#swaps">My swaps <b id="badge" hidden></b></a><a href="#hub">Hub board</a><a href="#impact">Impact</a></div></div></nav>
+
+<style>
+.hero{background:var(--sea);border-bottom:2px solid var(--ink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center;gap:36px;padding-block:44px 40px}
+.hero h1{font-size:clamp(34px,4.6vw,54px);letter-spacing:-.01em}
+.ar{font-size:22px;font-weight:800;color:var(--mag);margin:0 0 10px;direction:rtl;text-align:left}
+.hero p.lede{margin:0 0 22px;color:var(--soft);font-size:17px;max-width:50ch}
+.ctas{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.ctas a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;font-weight:800;text-decoration:none;border:2px solid var(--ink);border-radius:2px;color:var(--ink);background:var(--land)}
+.ctas a.pri{background:var(--mag);border-color:var(--mag);color:#fff}
+.live{display:flex;gap:26px;flex-wrap:wrap;font-size:14px;color:var(--soft)}.live b{display:block;font-size:30px;color:var(--ink);line-height:1.1}
+.sheet{background:var(--land);border:2px solid var(--ink);padding:10px 10px 6px;box-shadow:8px 8px 0 var(--ink)}
+.sheet svg{width:100%;height:auto;display:block}
+.sheet .cap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--soft);padding:6px 4px 0}
+.sheet .cap span{display:flex;align-items:center;gap:6px}.sheet .cap i{width:20px;height:8px;display:inline-block}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="hero" id="top"><div class="wrap">
+<div>
+<p class="ar">نصف الطريق… وترجع لبيتك محمّل</p>
+<h1>Meet halfway. Swap trailers. Drive home full.</h1>
+<p class="lede">RelayHub pairs truck drivers heading in opposite directions on the same corridor. You meet at the midway hub, exchange trailers, and each of you returns home loaded the same day. Launching first in Saudi Arabia on Riyadh – Dammam.</p>
+<div class="ctas"><a class="pri" href="#post">Post a trip</a><a href="#find">Find a swap</a></div>
+<div class="live" id="live"><span><b>–</b>open trips</span><span><b>–</b>swaps booked</span><span><b>–</b>drivers home same day</span></div>
+</div>
+<div class="sheet">
+<svg id="map" viewBox="0 0 800 330" role="img" aria-label="Animated corridor where two trucks meet at a midway hub and swap trailers">
+<path d="M560 0H800V330H730C700 280 700 230 670 190 640 150 640 110 620 70 605 40 585 20 560 0Z" fill="var(--sea)"/>
+<g fill="none" stroke="var(--brown)" opacity=".3"><path d="M40 290C160 260 260 310 380 280S520 250 560 300"/><path d="M30 310C150 285 270 330 400 300"/><path d="M60 60C180 40 300 80 420 50S540 30 580 60"/><path d="M40 35C170 15 300 55 430 25"/></g>
+<text x="720" y="70" text-anchor="middle" font-family="Overpass" font-style="italic" font-size="15" fill="var(--ink)" opacity=".55">Arabian Gulf</text>
+<path id="road" d="M110 230C220 222 300 205 390 190 470 176 540 150 600 120" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>
+<path d="M110 230C220 222 300 205 390 190 470 176 540 150 600 120" fill="none" stroke="var(--land)" stroke-width="2" stroke-dasharray="8 8"/>
+<g font-family="Overpass" font-weight="800" fill="var(--ink)" font-size="20">
+<circle cx="110" cy="230" r="9"/><text id="cA" x="110" y="262" text-anchor="middle"></text>
+<circle cx="600" cy="120" r="9"/><text id="cB" x="590" y="100" text-anchor="end"></text></g>
+<g id="hubmark"><circle r="20" fill="none" stroke="var(--mag)" stroke-width="3"/><circle r="7" fill="var(--mag)"/></g>
+<text id="hubl" font-family="Overpass" font-weight="600" font-size="14" fill="var(--ink)" text-anchor="middle">Midway hub · ~205 km</text>
+<g id="tA"><rect class="tr" x="-30" y="-5" width="22" height="10" fill="var(--mag)"/><rect x="-6" y="-5" width="11" height="10" rx="2" fill="var(--ink)"/></g>
+<g id="tB"><rect class="tr" x="-30" y="-5" width="22" height="10" fill="var(--brown)"/><rect x="-6" y="-5" width="11" height="10" rx="2" fill="var(--ink)"/></g>
+</svg>
+<div class="cap"><span><i style="background:var(--mag)"></i>Cargo to Dammam</span><span><i style="background:var(--brown)"></i>Cargo to Riyadh</span><span>Pilot corridor · ~410 km</span></div>
+</div>
+</div></header>
+
+<style>
+.band{padding:60px 0;border-bottom:2px solid var(--ink)}
+.band .lead{max-width:66ch;color:var(--soft);font-size:17px;margin:0}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-top:30px}
+.steps div{border-top:3px solid var(--ink);padding-top:14px}
+.steps b{display:flex;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--land);align-items:center;justify-content:center;font-size:16px;margin-bottom:10px}
+.steps h3{font-size:18px;margin:0 0 6px}.steps p{margin:0;font-size:15px;color:var(--soft)}
+.steps div:nth-child(4) b{background:var(--mag)}
+@media(max-width:900px){.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.ksa{background:var(--ink);color:var(--land)}
+.ksa h2{color:var(--land)}.ksa .lead{color:color-mix(in srgb,var(--land) 75%,transparent)}
+.phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:34px;position:relative}
+.phases::before{content:"";position:absolute;left:0;right:0;top:11px;height:3px;background:color-mix(in srgb,var(--land) 30%,transparent)}
+.phases div{position:relative;padding:34px 18px 0 0}
+.phases div::before{content:"";position:absolute;top:2px;left:0;width:21px;height:21px;border-radius:50%;background:var(--ink);border:3px solid color-mix(in srgb,var(--land) 55%,transparent)}
+.phases div.now::before{background:var(--mag);border-color:var(--mag);box-shadow:0 0 0 6px color-mix(in srgb,var(--mag) 30%,transparent)}
+.phases small{display:block;font-weight:800;font-size:13px;color:var(--mag);margin-bottom:4px}
+.phases h3{font-size:20px;color:var(--land);margin:0 0 6px}.phases p{margin:0;font-size:15px;color:color-mix(in srgb,var(--land) 75%,transparent)}
+@media(max-width:820px){.phases{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:30px}.phases::before{display:none}}
+</style>
+<style>
+.nums{border-bottom:2px solid var(--ink);background:var(--panel)}
+.nums .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.nums div.n{padding:28px 22px 26px;border-right:1px solid var(--line)}.nums div.n:first-child{padding-left:0}.nums div.n:last-child{border:0}
+.nums b{display:block;font-size:clamp(32px,4vw,48px);line-height:1;color:var(--ink)}.nums div.n:first-child b{color:var(--mag)}
+.nums span{display:block;margin-top:8px;font-size:15px;color:var(--soft);max-width:26ch}
+.nums small{grid-column:1/-1;font-size:13px;color:var(--soft);padding:0 0 14px}
+@media(max-width:820px){.nums .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.nums div.n{border:0}}
+</style>
+<section class="nums"><div class="wrap">
+<div class="n"><b>29%</b><span>of truck kilometres are driven empty, on average</span></div>
+<div class="n"><b>≈70 km</b><span>saved per paired load on Riyadh – Dammam</span></div>
+<div class="n"><b>84</b><span>drivers home the same day, every day</span></div>
+<div class="n"><b>1,640 t</b><span>CO₂ avoided per year on one corridor</span></div>
+<small>Empty share: World Bank review of 40 years of studies. Other figures: RelayHub simulator, 60 trucks a day each way.</small>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+<h2>Each truck drives half the corridor and back, loaded both ways</h2>
+<p class="lead">The trailer still travels door to door. What disappears is the empty return leg and the night away from home.</p>
+<div class="steps" id="steps"></div>
+</div></section>
+<section class="band ksa"><div class="wrap">
+<h2>Starting in Saudi Arabia, built to grow</h2>
+<p class="lead">RelayHub launches on the Riyadh – Dammam corridor with one hub at an existing truck stop near the midpoint, then extends to other Saudi corridors, the Gulf and beyond.</p>
+<div class="phases" id="phases"></div>
+</div></section>
+
+<section class="band" style="padding:36px 0 0;border:0"><div class="wrap"><h2 style="margin:0">The platform</h2><p class="lead">Post your trip, find a truck coming the other way, and book your swap bay.</p></div></section>
+<style>
+main{padding:20px 0 70px}.view[hidden]{display:none}
+.note{display:flex;align-items:center;gap:10px;background:var(--panel);border:1.5px solid var(--line);border-left:5px solid var(--mag);padding:10px 16px;margin-bottom:24px;font-size:15px;color:var(--soft)}
+.grid2{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:40px}
+form label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+form .f{margin-bottom:16px}.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+input,select{width:100%;min-height:44px;font-size:16px;padding:0 10px;background:var(--panel);color:var(--ink);border:2px solid var(--ink);border-radius:2px}
+.seg{display:flex;border:2px solid var(--ink)}.seg label{flex:1;margin:0;text-align:center;padding:9px 6px;cursor:pointer;font-weight:600}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}.seg input:checked+span{color:var(--land)}
+.seg label:has(input:checked){background:var(--ink);color:var(--land)}
+.cards{display:grid;gap:12px}
+.card{background:var(--panel);border:2px solid var(--ink);padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:center}
+.card h3{font-size:18px;margin:0 0 4px}.card p{margin:0;font-size:15px;color:var(--soft)}
+.card .act{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.dir{display:inline-flex;align-items:center;gap:6px;font-weight:800}.dir i{width:22px;height:9px;display:inline-block}
+.empty{border:2px dashed var(--line);padding:22px;color:var(--soft)}
+.st-open{color:var(--soft)}.st-proposed{color:var(--brown)}.st-confirmed{color:var(--mag)}.st-swapped{color:var(--ok)}.st-declined,.st-cancelled{color:var(--soft)}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:18px}.toolbar .f{margin:0;flex:1 1 180px}
+.toolbar label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}.card{grid-template-columns:minmax(0,1fr)}.card .act{justify-content:flex-start}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--land);padding:12px 18px;font-weight:600;border-radius:2px;z-index:9;max-width:90vw}
+</style>
+<main><div class="wrap">
+<div class="note" id="status">Connecting to the live trip board…</div>
+
+<section class="view" id="v-post" hidden>
+<div class="grid2">
+<form id="pform">
+<h2>Post a trip</h2>
+<p class="muted">Tell other drivers when you leave and what you carry. Everyone signed in to RelayHub can see your trip.</p>
+<div class="f"><label for="pc">Corridor</label><select id="pc"></select></div>
+<div class="f"><label>Leaving from</label><div class="seg" id="pfrom"></div></div>
+<div class="row2"><div class="f"><label for="pd">Date</label><input type="date" id="pd" required></div><div class="f"><label for="pt">Departure</label><input type="time" id="pt" value="07:00" required></div></div>
+<div class="row2"><div class="f"><label for="ptr">Trailer type</label><select id="ptr"></select></div><div class="f"><label for="pw">Load, tonnes</label><input type="number" id="pw" min="0" max="40" step="0.5" value="18"></div></div>
+<div class="f"><label for="pg">Cargo</label><input id="pg" maxlength="60" placeholder="e.g. Packaged food, 22 pallets" required></div>
+<div class="f"><label for="pn">Carrier or driver name</label><input id="pn" maxlength="50" placeholder="Name other drivers will see" required></div>
+<p class="muted" id="peta"></p>
+<button class="btn pri" id="psub">Post trip</button>
+</form>
+<div><h2>My trips</h2><div class="cards" id="mytrips"></div></div>
+</div>
+</section>
+
+<section class="view" id="v-find" hidden>
+<h2>Find a truck coming the other way</h2>
+<p class="muted">Pick one of your open trips. RelayHub lists drivers leaving the other city the same day with the same trailer type, ranked by how close you both reach the hub.</p>
+<div class="toolbar"><div class="f"><label for="fmine">My trip</label><select id="fmine"></select></div><div class="f" style="flex:0 1 200px"><label for="fwin">Max wait at hub</label><select id="fwin"><option value="30">30 min</option><option value="60" selected>60 min</option><option value="90">90 min</option><option value="120">2 hours</option></select></div></div>
+<div class="cards" id="cands"></div>
+</section>
+
+<section class="view" id="v-swaps" hidden>
+<h2>My swaps</h2>
+<p class="muted">Requests you sent and received. A swap is booked when both drivers accept; the hub then gives you a bay and a time.</p>
+<div class="cards" id="swaplist"></div>
+</section>
+
+<section class="view" id="v-hub" hidden>
+<h2>Hub board</h2>
+<p class="muted">For the hub team: the day's booked swaps by time and bay, and open trips still waiting for a partner.</p>
+<div class="toolbar"><div class="f"><label for="hc">Corridor</label><select id="hc"></select></div><div class="f"><label for="hd">Date</label><input type="date" id="hd"></div><div class="f" style="flex:0 0 auto"><button class="btn" id="auto">Auto-match open trips</button></div></div>
+<div id="hubk" class="live" style="margin-bottom:18px"></div>
+<div class="cards" id="hublist"></div>
+<h3 style="margin-top:30px">Waiting for a partner</h3><div class="cards" id="hubwait"></div>
+</section>
+
+<section class="view" id="v-impact" hidden>
+<h2>What RelayHub has saved so far</h2>
+<p class="muted">Totals from swaps booked and completed on the platform. Each swap removes the empty return that one of the two trucks would otherwise drive, on average (model below).</p>
+<div class="kp" id="realk"></div>
+<h2 style="margin-top:56px">Corridor simulator</h2>
+<p class="muted">Estimate the effect at scale: random departures for one day, paired at the hub within the swap window.</p>
+<div class="sim">
+<div class="ctrl">
+<div class="f"><label for="sc">Corridor</label><select id="sc"></select></div>
+<div class="f"><label for="sn">Trucks per day, each direction <output id="snO"></output></label><input type="range" id="sn" min="5" max="200" step="5" value="60"></div>
+<div class="f"><label for="se">Return trips driven empty today <output id="seO"></output></label><input type="range" id="se" min="0" max="60" value="29"></div>
+<div class="f"><label for="sw">Swap window <output id="swO"></output></label><input type="range" id="sw" min="10" max="120" step="5" value="45"></div>
+<div class="f"><label for="sf">Diesel use, L per 100 km <output id="sfO"></output></label><input type="range" id="sf" min="20" max="50" value="35"></div>
+<div class="f"><label for="sp">Diesel price, SAR per litre <output id="spO"></output></label><input type="range" id="sp" min="0.5" max="3" step="0.01" value="1.66"></div>
+<button class="btn" id="shuf">New random day</button>
+</div>
+<div><div class="kp" id="simk"></div><p class="muted" style="font-size:14px">Year = 300 working days. Departures are random samples between 05:00 and 20:00.</p></div>
+</div>
+<div class="ass">
+<div><h3>Model</h3><p class="formula">Kilometres per load today = 2D ÷ (2 − e)<br>With RelayHub = D<br>Saved per paired load = D·e ÷ (2 − e)</p>
+<p class="muted">D is the corridor distance and e the share of returns driven empty (29% default: the average estimate in a World Bank review of 40 years of studies). Hub speed 80 km/h; CO₂ 2.68 kg per litre of diesel. Distances are approximate and diesel price is an editable default: check official figures.</p></div>
+<div><h3>Limits</h3><ul class="muted"><li>Trailers must be compatible and insured for a change of tractor.</li><li>Pairing needs similar traffic in both directions; unpaired trucks keep today's pattern.</li><li>The hub needs land, secure parking, rest facilities and a licensed operator, not costed here.</li><li>Next step: a pilot with a few small carriers on one corridor.</li></ul></div>
+</div>
+</section>
+</div></main>
+<style>
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:3px solid var(--ink)}
+.kp div{padding:14px 14px 14px 0;border-bottom:1px solid var(--line)}.kp b{display:block;font-size:clamp(26px,3vw,38px);line-height:1.1}.kp span{font-size:14px;color:var(--soft)}.kp .hi b{color:var(--mag)}
+.sim{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:36px;margin-top:20px}
+.ctrl label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}.ctrl .f{margin-bottom:16px}.ctrl output{float:right;color:var(--mag);font-weight:800}
+.ctrl input[type=range]{border:0;padding:0;background:none;accent-color:var(--mag);min-height:32px}
+.ass{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:44px}
+.formula{background:var(--panel);border-left:4px solid var(--mag);padding:12px 16px}
+@media(max-width:820px){.sim,.ass{grid-template-columns:minmax(0,1fr)}.kp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<style>
+.team{padding:64px 0;border-top:2px solid var(--ink);background:var(--sea)}
+.team .lead{max-width:66ch;color:var(--soft);font-size:17px;margin:0}
+.tg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:28px}
+.tg div{background:var(--land);border:2px solid var(--ink);padding:20px;box-shadow:6px 6px 0 var(--ink)}
+.tg i{display:flex;width:52px;height:52px;border-radius:50%;background:var(--mag);color:#fff;font-style:normal;font-weight:800;font-size:19px;align-items:center;justify-content:center;margin-bottom:14px}
+.tg div:nth-child(even) i{background:var(--brown)}
+.tg h3{font-size:20px;margin:0 0 4px}.tg p{margin:0 0 12px;color:var(--soft);font-size:15px}
+.tg ul{margin:0;padding-left:18px;font-size:15px;font-weight:600}
+@media(max-width:980px){.tg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@media(max-width:520px){.tg{grid-template-columns:minmax(0,1fr)}}
+footer{background:var(--ink);color:var(--land);padding:44px 0 26px;font-size:15px}
+footer .fg{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:30px}
+footer h4{margin:0 0 10px;font-size:15px;color:var(--mag)}footer p{margin:0;color:color-mix(in srgb,var(--land) 75%,transparent)}
+footer ul{list-style:none;margin:0;padding:0}footer li{margin-bottom:6px}footer a{color:var(--land);text-decoration:none}footer a:hover{color:var(--mag)}
+footer .fine{margin-top:34px;padding-top:16px;border-top:1px solid color-mix(in srgb,var(--land) 25%,transparent);font-size:13px;color:color-mix(in srgb,var(--land) 60%,transparent)}
+@media(max-width:820px){footer .fg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<section class="team" id="team"><div class="wrap">
+<h2>The team behind RelayHub</h2>
+<p class="lead">Traffic engineering, software and data analysis, combined in one solution.</p>
+<div class="tg">
+<div><i>AA</i><h3>Abdullah Ahmed</h3><p>Transport and traffic engineer · road level-of-service analysis</p><ul><li>Corridor analysis</li><li>Hub location</li></ul></div>
+<div><i>AS</i><h3>Abdulrahman Alshehri</h3><p>Computer science engineer</p><ul><li>RelayHub platform</li><li>Matching algorithm</li></ul></div>
+<div><i>MZ</i><h3>Mohammed Alzubaidi</h3><p>Data analyst</p><ul><li>Impact model</li><li>Corridor simulator</li></ul></div>
+<div><i>AM</i><h3>Abdulaziz Almadani</h3><p>Transport and traffic engineer</p><ul><li>Hub operations and swap bays</li><li>Pilot plan with carriers</li></ul></div>
+</div></div></section>
+<footer><div class="wrap">
+<div class="fg">
+<div><h4>RelayHub</h4><p>Midway trailer-swap hubs that keep trucks full and bring drivers home every night. Launching in Saudi Arabia.</p></div>
+<div><h4>Platform</h4><ul><li><a href="#post">Post a trip</a></li><li><a href="#find">Find a swap</a></li><li><a href="#swaps">My swaps</a></li><li><a href="#hub">Hub board</a></li></ul></div>
+<div><h4>Pilot</h4><ul><li>Riyadh – Dammam</li><li>One midway hub</li><li>10–20 small carriers</li></ul></div>
+<div><h4>About</h4><ul><li><a href="#impact">Impact and simulator</a></li><li>2027 WFEO Hackathon</li><li>Track 3 · Smart, digital and data-driven transport</li></ul></div>
+</div>
+<div class="fine">Prototype for the 2027 WFEO Hackathon on Sustainable Transport Engineering. Impact figures are model estimates; entries marked Sample are demonstration trips.</div>
+</div></footer>
+<div id="toast" hidden role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(x,d=0)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const hm=m=>{m=Math.round(m);m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nice=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
+const CORR={rd:{name:'Riyadh – Dammam',a:'Riyadh',b:'Dammam',km:410},rq:{name:'Riyadh – Buraydah',a:'Riyadh',b:'Buraydah',km:350},jm:{name:'Jeddah – Madinah',a:'Jeddah',b:'Madinah',km:420},rj:{name:'Riyadh – Jeddah',a:'Riyadh',b:'Jeddah',km:950}};
+const TRAILERS=['Dry van','Reefer','Flatbed','Tanker','Curtain-side'];
+const E=.29,FUEL=35,PRICE=1.66,SPEED=80;
+const eta=t=>t.dep+(CORR[t.corr]?.km||400)/2/SPEED*60;
+const savedKm=c=>{const D=CORR[c]?.km||400;return D*E/(2-E)};
+const corrOpts=Object.entries(CORR).map(([k,c])=>`<option value="${k}">${c.name} · ~${c.km} km</option>`).join('');
+['hc','sc'].forEach(id=>$(id).innerHTML=corrOpts);
+$('pc').innerHTML=Object.entries(CORR).map(([k,c])=>`<option value="${k}" ${k==='rd'?'':'disabled'}>${c.name}${k==='rd'?' · pilot, live now':' · Saudi phase 2'}</option>`).join('');
+const STEPS=[['Post the trip','Each carrier posts date, departure time, trailer type and cargo.'],['Pair at the midpoint','The scheduler matches trucks from opposite cities reaching the hub within your waiting window.'],['Book a bay','When both drivers accept, the hub assigns a swap bay and a time.'],['Swap trailers','Unhitch and exchange trailers at the hub in about 20–30 minutes.'],['Drive home full','Each driver returns home with the other trailer, loaded, the same day.']];
+$('steps').innerHTML=STEPS.map((x,i)=>`<div><b>${i+1}</b><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('');
+const PH=[['Now · pilot','Riyadh – Dammam','One hub near the midpoint, 10–20 small carriers, dry-van trailers first.',1],['Phase 2','Saudi corridors','Riyadh – Qassim, Jeddah – Madinah, and Riyadh – Jeddah with two relay points.'],['Phase 3','Gulf corridors','Cross-border routes with neighbouring Gulf states, under customs rules.'],['Phase 4','Worldwide','Any long freight corridor with traffic both ways, where small carriers dominate.']];
+$('phases').innerHTML=PH.map(p=>`<div class="${p[3]?'now':''}"><small>${p[0]}</small><h3>${p[1]}</h3><p>${p[2]}</p></div>`).join('');
+$('ptr').innerHTML=TRAILERS.map(t=>`<option>${t}</option>`).join('');
+$('pd').value=today();$('hd').value=today();
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3500)}
+
+/* state */
+let db=null,me=null,canWrite=true,trips=[],matches=[],ready=false;let demo=false;
+const LKEY='relayhub-demo-v1';
+function localDB(){
+  const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const S=[['b',405,'Dry van',20,'Building materials, 18 pallets','Gulf Coast Haulage'],['b',450,'Dry van',16,'Household appliances','Eastern Line Transport'],['b',470,'Dry van',21,'Packaging film rolls','Al Waha Trucking'],['b',540,'Reefer',14,'Frozen seafood','Coldway Logistics'],['b',780,'Flatbed',24,'Steel pipes','Dune Freight'],['a',420,'Reefer',12,'Dairy products','Najd Cold Chain'],['a',765,'Flatbed',20,'Precast concrete panels','Central Heavy Lift']];
+  const seed=()=>{const t={};[0,1].forEach(n=>S.forEach((x,i)=>{t['s'+n+'-'+i]={corr:'rd',from:x[0],date:addDays(n),dep:x[1],trailer:x[2],tonnes:x[3],cargo:x[4],name:x[5],owner:'demo',status:'open',created:i}}));return{trips:t,matches:{}}};
+  let st=null;try{st=JSON.parse(localStorage.getItem(LKEY))}catch{}
+  if(!st||!st.trips)st=seed();
+  const save=()=>{try{localStorage.setItem(LKEY,JSON.stringify(st))}catch{}};save();
+  const L={trips:[],matches:[]};
+  const snap=c=>({docs:Object.entries(st[c]).map(([id,d])=>({id,exists:true,data:()=>d})),metadata:{fromCache:false}});
+  const emit=c=>L[c].forEach(cb=>cb(snap(c)));
+  const doc=(c,id)=>({get:async()=>({exists:!!st[c][id],data:()=>st[c][id]}),update:async d=>{if(st[c][id]){Object.assign(st[c][id],d);save();emit(c)}},set:async d=>{st[c][id]=d;save();emit(c)}});
+  const coll=c=>{const q={limit:()=>q,where:()=>q,orderBy:()=>q,onSnapshot:cb=>{L[c].push(cb);setTimeout(()=>cb(snap(c)),0);return()=>{}},add:async d=>{const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);st[c][id]=JSON.parse(JSON.stringify(d));save();emit(c);return{id}},doc:id=>doc(c,id)};return q};
+  return{collection:coll,doc:p=>{const[c,id]=p.split('/');return doc(c,id)}};
+}
+const tripById=id=>trips.find(t=>t.id===id);
+const mine=t=>me&&t.owner===me;
+
+/* post form */
+function fromSeg(){const c=CORR[$('pc').value];$('pfrom').innerHTML=[c.a,c.b].map((x,i)=>`<label><input type="radio" name="from" value="${i?'b':'a'}" ${i?'':'checked'}><span>${x}</span></label>`).join('');petas()}
+function petas(){const c=CORR[$('pc').value],[h,m]=$('pt').value.split(':').map(Number);if(isNaN(h))return;$('peta').textContent=`You reach the midway hub around ${hm(h*60+m+c.km/2/SPEED*60)} (~${Math.round(c.km/2)} km at ${SPEED} km/h).`}
+$('pc').addEventListener('change',fromSeg);$('pt').addEventListener('input',petas);fromSeg();
+$('pform').addEventListener('submit',async e=>{e.preventDefault();if(!db||!me){toast('Sign in to claude.ai to post a trip.');return}
+  const [h,m]=$('pt').value.split(':').map(Number);
+  const t={corr:$('pc').value,from:document.querySelector('input[name=from]:checked').value,date:$('pd').value,dep:h*60+m,trailer:$('ptr').value,tonnes:+$('pw').value||0,cargo:$('pg').value.trim().slice(0,60),name:$('pn').value.trim().slice(0,50),owner:me,status:'open',created:Date.now()};
+  if(!t.date||!t.cargo||!t.name)return;
+  $('psub').disabled=true;
+  try{await db.collection('trips').add(t);toast('Trip posted. Now find a truck coming the other way.');$('pg').value='';location.hash='#find'}
+  catch(err){toast(err?.code==='invalid_argument'?'You can view trips but not post: ask the owner for Contributor access.':'Could not post the trip. Try again.')}
+  $('psub').disabled=false});
+
+function dirHtml(t){const c=CORR[t.corr];if(!c)return '';const f=t.from==='a'?c.a:c.b,to=t.from==='a'?c.b:c.a;return `<span class="dir"><i style="background:var(${t.from==='a'?'--mag':'--brown'})"></i>${esc(f)} → ${esc(to)}</span>`}
+function tripLine(t){return `${dirHtml(t)} · ${esc(nice(t.date))}, leaves ${hm(t.dep)} · hub ${hm(eta(t))}`}
+const sample=t=>t.owner==='demo'?' <span class="tag">Sample</span>':'';
+
+function renderMine(){
+  const L=trips.filter(mine).sort((a,b)=>(a.date+hm(a.dep)).localeCompare(b.date+hm(b.dep)));
+  $('mytrips').innerHTML=L.length?L.map(t=>`<div class="card"><div><h3>${esc(t.cargo)}</h3><p>${tripLine(t)}</p><p>${esc(t.trailer)} · ${fmt(t.tonnes,1)} t · <span class="st-${esc(t.status)}">${esc(t.status)}</span></p></div><div class="act">${t.status==='open'?`<a class="btn sm" href="#find" data-pick="${esc(t.id)}" style="display:inline-flex;align-items:center;text-decoration:none">Find swap</a><button class="btn sm" data-cancel="${esc(t.id)}">Cancel</button>`:''}</div></div>`).join(''):'<div class="empty">No trips yet. Post your next run on the left.</div>';
+}
+
+/* find */
+let pick=null;
+function renderFind(){
+  const open=trips.filter(t=>mine(t)&&t.status==='open');
+  if(!open.find(t=>t.id===pick))pick=open[0]?.id||null;
+  $('fmine').innerHTML=open.length?open.map(t=>`<option value="${esc(t.id)}" ${t.id===pick?'selected':''}>${esc(CORR[t.corr]?.name||'')} · ${esc(nice(t.date))} ${hm(t.dep)} · ${esc(t.cargo)}</option>`).join(''):'<option>No open trips — post one first</option>';
+  $('fmine').disabled=!open.length;
+  const my=tripById(pick);
+  if(!my){$('cands').innerHTML='<div class="empty">Post a trip to see drivers you can swap with. <a href="#post">Post a trip</a></div>';return}
+  const win=+$('fwin').value,busy=new Set(matches.filter(m=>m.status==='proposed'&&(m.a===my.id||m.b===my.id)).flatMap(m=>[m.a,m.b]));
+  const C=trips.filter(t=>t.id!==my.id&&t.owner!==me&&t.status==='open'&&t.corr===my.corr&&t.date===my.date&&t.from!==my.from&&t.trailer===my.trailer)
+    .map(t=>({t,wait:Math.abs(eta(t)-eta(my))})).filter(x=>x.wait<=win).sort((a,b)=>a.wait-b.wait);
+  $('cands').innerHTML=C.length?C.map(({t,wait})=>`<div class="card"><div><h3>${esc(t.name)}${sample(t)}</h3><p>${tripLine(t)}</p><p>${esc(t.cargo)} · ${esc(t.trailer)} · ${fmt(t.tonnes,1)} t · meet at ${hm(Math.max(eta(t),eta(my)))}, wait <b>${Math.round(wait)} min</b></p></div><div class="act">${busy.has(t.id)?'<span class="tag st-proposed">Requested</span>':`<button class="btn sm pri" data-req="${esc(t.id)}">Request swap</button>`}</div></div>`).join('')
+    :`<div class="empty">No ${esc(my.trailer.toLowerCase())} trucks leave the other city within ${win} minutes of your hub time yet. Widen the wait, or check back: new trips appear here live.</div>`;
+}
+$('fmine').addEventListener('change',e=>{pick=e.target.value;renderFind()});$('fwin').addEventListener('change',renderFind);
+
+/* matches */
+async function propose(a,b,silent){
+  const A=a.from==='a'?a:b,B=a.from==='a'?b:a;
+  const m={corr:A.corr,date:A.date,a:A.id,b:B.id,aOwner:A.owner,bOwner:B.owner,okA:A.owner==='demo'||A.owner===me,okB:B.owner==='demo'||B.owner===me,meet:Math.max(eta(A),eta(B)),wait:Math.abs(eta(A)-eta(B)),status:'proposed',by:me,created:Date.now()};
+  const ref=await db.collection('matches').add(m);
+  if(m.okA&&m.okB)await confirm(ref.id,m);
+  else if(!silent)toast('Request sent. The other driver will see it in My swaps.');
+}
+async function confirm(id,m){
+  const [sa,sb]=await Promise.all([db.doc('trips/'+m.a).get(),db.doc('trips/'+m.b).get()]);
+  if(!sa.exists||!sb.exists||sa.data().status!=='open'||sb.data().status!=='open'){await db.doc('matches/'+id).update({status:'declined',why:'One of the trips is no longer open'});toast('That trip has just been taken by another swap.');return}
+  const used=new Set(matches.filter(x=>x.id!==id&&x.corr===m.corr&&x.date===m.date&&(x.status==='confirmed')&&Math.abs(x.meet-m.meet)<60).map(x=>x.bay));
+  let bay=1;while(used.has(bay))bay++;
+  await db.doc('matches/'+id).update({status:'confirmed',okA:true,okB:true,bay});
+  await db.doc('trips/'+m.a).update({status:'matched',match:id});
+  await db.doc('trips/'+m.b).update({status:'matched',match:id});
+  toast(`Swap booked: bay ${bay} at ${hm(m.meet)}.`);
+}
+const stLabel={proposed:'Waiting for acceptance',confirmed:'Booked',swapped:'Trailers swapped',declined:'Declined',cancelled:'Cancelled'};
+function renderSwaps(){
+  const L=matches.filter(m=>m.aOwner===me||m.bOwner===me).sort((x,y)=>(y.created||0)-(x.created||0));
+  let pend=0;
+  $('swaplist').innerHTML=L.length?L.map(m=>{
+    const iA=m.aOwner===me,myT=tripById(iA?m.a:m.b),other=tripById(iA?m.b:m.a),myOk=iA?m.okA:m.okB;
+    const need=m.status==='proposed'&&!myOk;if(need)pend++;
+    return `<div class="card"><div><h3><span class="st-${esc(m.status)}">${esc(stLabel[m.status]||m.status)}</span>${m.bay&&m.status!=='declined'?` · bay ${esc(m.bay)} at ${hm(m.meet)}`:''}</h3>
+    <p>With <b>${esc(other?.name||'another driver')}</b>${other?sample(other):''} · ${other?esc(other.cargo)+' · '+esc(other.trailer):''}</p>
+    <p>Your trip: ${myT?tripLine(myT):'removed'} · ${esc(CORR[m.corr]?.name||'')}${m.why?' · '+esc(m.why):''}</p>
+    ${m.status==='confirmed'?`<p>You take home: <b>${esc(other?.cargo||'their trailer')}</b> to ${esc(myT?(myT.from==='a'?CORR[m.corr].a:CORR[m.corr].b):'')}</p>`:''}</div>
+    <div class="act">${need?`<button class="btn sm pri" data-acc="${esc(m.id)}">Accept</button><button class="btn sm" data-dec="${esc(m.id)}">Decline</button>`:''}${m.status==='confirmed'?`<button class="btn sm pri" data-done="${esc(m.id)}">Trailers swapped</button>`:''}${m.status==='proposed'&&myOk?`<button class="btn sm" data-dec="${esc(m.id)}">Withdraw</button>`:''}</div></div>`}).join(''):'<div class="empty">No swaps yet. Find a truck coming the other way and send a request.</div>';
+  $('badge').hidden=!pend;$('badge').textContent=pend;
+}
+
+/* hub */
+function renderHub(){
+  const c=$('hc').value,d=$('hd').value;
+  const B=matches.filter(m=>m.corr===c&&m.date===d&&(m.status==='confirmed'||m.status==='swapped')).sort((x,y)=>x.meet-y.meet);
+  const W=trips.filter(t=>t.corr===c&&t.date===d&&t.status==='open').sort((x,y)=>eta(x)-eta(y));
+  $('hubk').innerHTML=`<span><b>${B.length}</b>swaps booked</span><span><b>${B.filter(m=>m.status==='swapped').length}</b>completed</span><span><b>${W.length}</b>trucks waiting for a partner</span>`;
+  $('hublist').innerHTML=B.length?B.map(m=>{const a=tripById(m.a),b=tripById(m.b);return `<div class="card"><div><h3>${hm(m.meet)} · bay ${esc(m.bay)} · <span class="st-${esc(m.status)}">${esc(stLabel[m.status])}</span></h3><p>${a?dirHtml(a)+' '+esc(a.name)+' · '+esc(a.cargo):''}</p><p>${b?dirHtml(b)+' '+esc(b.name)+' · '+esc(b.cargo):''}</p><p>${a?esc(a.trailer):''} · wait ${Math.round(m.wait||0)} min</p></div><div class="act">${m.status==='confirmed'?`<button class="btn sm" data-done="${esc(m.id)}">Mark swapped</button>`:''}</div></div>`}).join(''):'<div class="empty">No swaps booked for this day yet.</div>';
+  $('hubwait').innerHTML=W.length?W.map(t=>`<div class="card"><div><h3>${esc(t.name)}${sample(t)}</h3><p>${tripLine(t)} · ${esc(t.trailer)} · ${esc(t.cargo)}</p></div></div>`).join(''):'<div class="empty">Nobody waiting.</div>';
+}
+$('hc').addEventListener('change',renderHub);$('hd').addEventListener('change',renderHub);
+$('auto').addEventListener('click',async()=>{
+  if(!db||!me)return toast('Sign in to claude.ai to run matching.');
+  const c=$('hc').value,d=$('hd').value,busy=new Set(matches.filter(m=>m.status==='proposed').flatMap(m=>[m.a,m.b]));
+  const open=trips.filter(t=>t.corr===c&&t.date===d&&t.status==='open'&&!busy.has(t.id));
+  let made=0;$('auto').disabled=true;
+  for(const tr of TRAILERS){
+    const A=open.filter(t=>t.trailer===tr&&t.from==='a').sort((x,y)=>eta(x)-eta(y)),Bq=open.filter(t=>t.trailer===tr&&t.from==='b').sort((x,y)=>eta(x)-eta(y));
+    let i=0,j=0;
+    while(i<A.length&&j<Bq.length){const df=eta(A[i])-eta(Bq[j]);
+      if(Math.abs(df)<=60){if(A[i].owner!==Bq[j].owner){try{await propose(A[i],Bq[j],true);made++}catch{}}i++;j++}
+      else if(df<0)i++;else j++}
+  }
+  $('auto').disabled=false;
+  toast(made?`${made} swap${made>1?'s':''} proposed. Drivers accept them in My swaps.`:'No new pairs within 60 minutes of each other.');
+});
+
+/* actions */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-req],[data-acc],[data-dec],[data-done],[data-cancel],[data-pick]');if(!b)return;
+  if(b.dataset.pick){pick=b.dataset.pick;return}
+  if(!db||!me)return toast('Sign in to claude.ai to use RelayHub.');
+  b.disabled=true;
+  try{
+    if(b.dataset.req){const o=tripById(b.dataset.req),my=tripById(pick);if(o&&my)await propose(my,o)}
+    if(b.dataset.acc){const m=matches.find(x=>x.id===b.dataset.acc);if(m){const f=m.aOwner===me?'okA':'okB';const nm={...m,[f]:true};if(nm.okA&&nm.okB)await confirm(m.id,nm);else{await db.doc('matches/'+m.id).update({[f]:true});toast('Accepted.')}}}
+    if(b.dataset.dec){await db.doc('matches/'+b.dataset.dec).update({status:'declined'});toast('Swap request closed.')}
+    if(b.dataset.done){const m=matches.find(x=>x.id===b.dataset.done);if(m){await db.doc('matches/'+m.id).update({status:'swapped',doneAt:Date.now()});await db.doc('trips/'+m.a).update({status:'done'});await db.doc('trips/'+m.b).update({status:'done'});toast('Swap complete. Both drivers head home full.')}}
+    if(b.dataset.cancel){await db.doc('trips/'+b.dataset.cancel).update({status:'cancelled'});toast('Trip cancelled.')}
+  }catch(err){toast(err?.code==='invalid_argument'?'Your access is view-only: ask the owner for Contributor access.':'Something went wrong. Try again.')}
+  b.disabled=false;
+});
+
+/* live stats + impact */
+function renderStats(){
+  const done=matches.filter(m=>m.status==='swapped'),book=matches.filter(m=>m.status==='confirmed'||m.status==='swapped');
+  $('live').innerHTML=`<span><b>${trips.filter(t=>t.status==='open').length}</b>open trips</span><span><b>${book.length}</b>swaps booked</span><span><b>${done.length*2}</b>drivers home same day</span>`;
+  const km=book.reduce((s,m)=>s+2*savedKm(m.corr),0),L=km*FUEL/100;
+  $('realk').innerHTML=[[fmt(book.length),'swaps booked',0],[fmt(done.length),'swaps completed',0],[fmt(book.length*2),'drivers home the same day',1],[fmt(km),'empty km avoided',1],[fmt(L),'litres of diesel saved',0],[fmt(L*2.68/1000,2)+' t','CO₂ avoided',0]].map(k=>`<div class="${k[2]?'hi':''}"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+}
+function renderAll(){renderMine();renderFind();renderSwaps();renderHub();renderStats()}
+
+/* routing */
+const views=['post','find','swaps','hub','impact'];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'find';views.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));if(v==='find')renderFind();}
+addEventListener('hashchange',()=>{route();scrollTo({top:document.querySelector('main').offsetTop-70})});route();
+
+/* simulator */
+let seed=7;
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function sim(){
+  const D=CORR[$('sc').value].km,n=+$('sn').value,e=+$('se').value/100,w=+$('sw').value/60,c=+$('sf').value,p=+$('sp').value;
+  $('snO').textContent=n;$('seO').textContent=Math.round(e*100)+'%';$('swO').textContent=Math.round(w*60)+' min';$('sfO').textContent=c;$('spO').textContent=p.toFixed(2);
+  const r=rng(seed),half=D/2/SPEED,mk=()=>Array.from({length:n},()=>5+r()*15+half).sort((a,b)=>a-b),A=mk(),B=mk();
+  let i=0,j=0,pr=0;while(i<A.length&&j<B.length){const d=A[i]-B[j];if(Math.abs(d)<=w){pr++;i++;j++}else if(d<0)i++;else j++}
+  const m=pr*2,km=m*D*e/(2-e),L=km*c/100,Y=300;
+  $('simk').innerHTML=[[fmt(m/(2*n)*100)+'%','of trucks paired',1],[fmt(m),'drivers home the same day, daily',0],[fmt(km),'empty km removed per day',0],[fmt(km*Y/1e6,2)+'M','empty km per year',1],[fmt(L*Y/1e3)+'k','litres of diesel per year',0],['SAR '+fmt(L*p*Y/1e6,2)+'M','fuel cost per year',0],[fmt(L*2.68*Y/1000),'tonnes of CO₂ per year',1]].map(k=>`<div class="${k[2]?'hi':''}"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+}
+['sc','sn','se','sw','sf','sp'].forEach(k=>$(k).addEventListener('input',sim));$('shuf').addEventListener('click',()=>{seed=Math.floor(Math.random()*1e9);sim()});sim();
+
+/* hero animation */
+const road=$('road'),len=road.getTotalLength(),mid=road.getPointAtLength(len/2);
+$('hubmark').setAttribute('transform',`translate(${mid.x},${mid.y})`);$('hubl').setAttribute('x',mid.x);$('hubl').setAttribute('y',mid.y+42);$('cA').textContent='Riyadh';$('cB').textContent='Dammam';
+const tA=$('tA'),tB=$('tB'),trA=tA.querySelector('.tr'),trB=tB.querySelector('.tr');
+function place(g,s,fw,side){const a=road.getPointAtLength(Math.max(0,Math.min(len,s))),b=road.getPointAtLength(Math.max(0,Math.min(len,s+(fw?1:-1))));g.setAttribute('transform',`translate(${a.x},${a.y-11*side}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI})`)}
+const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2,M='var(--mag)',Bn='var(--brown)';
+function frame(t){const T=(t/1000)%10/10;let sA,sB,fA;
+  if(T<.38){const k=ease(T/.38);sA=k*len/2;sB=len-k*len/2;fA=true;trA.setAttribute('fill',M);trB.setAttribute('fill',Bn)}
+  else if(T<.5){sA=sB=len/2;fA=true;const s=T>.44;trA.setAttribute('fill',s?Bn:M);trB.setAttribute('fill',s?M:Bn)}
+  else{const k=ease(Math.min(1,(T-.5)/.38));sA=len/2-k*len/2;sB=len/2+k*len/2;fA=false}
+  place(tA,sA,fA,1);place(tB,sB,!fA,-1);requestAnimationFrame(frame)}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){place(tA,len/2-30,true,1);place(tB,len/2+30,false,-1)}else requestAnimationFrame(frame);
+
+/* live data */
+renderAll();
+const st=$('status');
+const timer=setTimeout(()=>{if(!ready)st.textContent='The live trip board is taking a while to load. Check your connection; the simulator under Impact works offline.'},10000);
+(async()=>{
+  try{if(!window.claude)throw 0;db=await claude.use('db');const u=await claude.use('user');me=u?await u.id():null;
+    const cw=u?await u.can('data.write'):null;if(cw===false)canWrite=false}catch{db=null}
+  if(!db){db=localDB();me='me';canWrite=true;demo=true}
+  let gotT=false,gotM=false;
+  const done=()=>{if(gotT&&gotM&&!ready){ready=true;clearTimeout(timer);
+    if(demo){st.innerHTML='<span><b>Demo mode.</b> Trips and swaps are saved in this browser only. Trucks marked Sample accept swaps automatically.</span><button class="btn sm" id="rst" type="button" style="margin-left:auto">Reset demo</button>';$('rst').addEventListener('click',()=>{try{localStorage.removeItem(LKEY)}catch{}location.reload()})}
+    else st.textContent=canWrite?'Live: trips and swaps update as other drivers post them.':'You can view the board. Ask the owner for Contributor access to post trips.';}};
+  db.collection('trips').limit(1000).onSnapshot(s=>{trips=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)gotT=true;done();renderAll()},()=>{st.textContent='Could not load trips right now.'});
+  db.collection('matches').limit(1000).onSnapshot(s=>{matches=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)gotM=true;done();renderAll()},()=>{st.textContent='Could not load swaps right now.'});
+})();
+}
+</script>
+</body>
+</html>
